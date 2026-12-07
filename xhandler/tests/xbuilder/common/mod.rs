@@ -322,7 +322,13 @@ fn assert_snapshot(expected: &str, snapshot_filename: &str) {
 }
 
 fn assert_xsd(xml: &Vec<u8>, schema: &str) {
-    let mut xsdparser = SchemaParserContext::from_file(schema);
+    let mut xsdparser = SchemaParserContext::try_from_file(schema).unwrap_or_else(|errors| {
+        for err in &errors {
+            println!("{}", err.message.as_ref().unwrap());
+        }
+
+        panic!("Failed to create schema parser for {schema}");
+    });
     let xsd = SchemaValidationContext::from_parser(&mut xsdparser);
 
     if let Err(errors) = xsd {
